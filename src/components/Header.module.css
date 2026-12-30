@@ -1,0 +1,24 @@
+.header { position: fixed; inset: 0 0 auto; z-index: 30; background: #ffffff0a; transition: background-color .18s, box-shadow .3s; backdrop-filter: blur(16px); }
+.header[data-scrolled=true] { background: #fcfdfdea; box-shadow: 0 1px var(--border) }
+.inner,.links { display: flex; align-items: center }
+.inner { height: var(--header); justify-content: space-between; gap: 9px }
+.links { position: absolute; left: 50%; transform: translateX(-50%); gap: clamp(24px,3vw,54px); font-size: clamp(16px,1.18vw,21px); font-weight: 500; letter-spacing: -.025em }
+.links a { padding-block: 13px; position: relative }
+.links a::after { content: ""; position: absolute; bottom: 10px; left: 0; right: 0; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .23s var(--ease) }
+.links [aria-current]::after { transform: scaleX(1) }
+@media (hover:hover) and (pointer:fine) { .links a:hover::after { transform: scaleX(1) } }
+.inner .menu { display: none }
+.drawer { margin: 0; border: 0; color: inherit; width: 100%; max-width: none; max-height: 95svh; padding: 0; border-radius: 0 0 22px 22px; background: #f9fbfc }
+.drawer::backdrop { background: #15253355; backdrop-filter: blur(6px) }
+.drawer[open] { animation: enter .42s var(--ease) }
+.drawer > div { padding: 14px var(--gutter) 32px }
+.drawer button { display: flex; margin-left: auto }
+.drawer a { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding: 12px 0; font-size: 30px; letter-spacing: -.05em }
+@keyframes enter { from { transform: translateY(-15%); opacity: 0 } }
+@media (max-width:850px) {
+  .inner .menu { display: flex }
+  .inner > a:first-child { margin-right: auto }
+  .inner > a:nth-of-type(2) { padding: 0 15px; min-height: 44px; font-size: 14px; gap: 8px }
+  .links { display: none }
+}
+@media (max-width:355px) { .inner a svg { display: none } }

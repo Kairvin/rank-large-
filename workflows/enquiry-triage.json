@@ -1,0 +1,268 @@
+{
+  "name": "Rank Large | Enquiry triage",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "nodes": [
+    {
+      "id": "56fd07b9-c6d1-44f6-ade2-8f01eff7b0bc",
+      "name": "Run example",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -45
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "b3cbd28c-a49f-47cc-a4b9-c89bfcfa56db",
+      "name": "Load enquiries",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        256,
+        60
+      ],
+      "parameters": {
+        "jsCode": "const input = $input.all();\nif (input.some(item => Object.keys(item.json).length > 0)) return input;\n\n// Example data only. Replace these messages or pass a batch from a parent workflow.\n  return [\n    {message:'We need a new restaurant website with a menu and reservations.',target:'Next month'},\n    {message:'Can you automate sending enquiries from our form to a spreadsheet?',target:''},\n    {message:'We need an SEO review of our product pages.',target:'This quarter'},\n    {message:'  We need an SEO review of our product pages. ',target:'This quarter'},\n    {message:'Our team needs a web app to review incoming orders.',target:'In six weeks'},\n    {message:'Could we discuss an idea?',target:''}\n  ].map(json=>({json}));"
+      }
+    },
+    {
+      "id": "c720b89b-c462-4d3f-a012-f0d60376a12b",
+      "name": "Receive enquiries",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        165
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "notes": "Optional input from a parent workflow. Provide a message and an optional target per item."
+    },
+    {
+      "id": "8523b7de-71ed-4ae2-a85c-89d82a9b08b3",
+      "name": "Clean and deduplicate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        474,
+        60
+      ],
+      "parameters": {
+        "jsCode": "const seen = new Set();\n  const output = [];\n  for (const [i, item] of $input.all().entries()) {\n    const clean = value => typeof value === 'string' ? value.trim().replace(/\\s+/g, ' ') : '';\n    const message = clean(item.json.message);\n    const target = clean(item.json.target);\n    const key = JSON.stringify([clean(item.json.contactId), message.toLowerCase(), target.toLowerCase()]);\n    if (!message || seen.has(key)) continue;\n    seen.add(key);\n    output.push({json:{message,target}, pairedItem:{item:i}});\n  }\n  return output;"
+      }
+    },
+    {
+      "id": "ad992c2c-2e47-4864-a7f5-c2679f828deb",
+      "name": "Identify service",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        728,
+        60
+      ],
+      "parameters": {
+        "jsCode": "const routes = [\n    [/\\b(automate|automation|workflow|spreadsheet|sync|notification)s?\\b/i,'Automation','Map the manual steps','Which tools handle this task today?'],\n    [/\\b(seo|search|ranking|traffic)s?\\b/i,'SEO','Review search visibility','Which pages and searches matter most?'],\n    [/\\b(app|portal|dashboard|login)s?\\b/i,'Web app','Outline the user flow','Who will use the app and what should they be able to do?'],\n    [/\\b(website|site|web design|redesign|menu|reservation)s?\\b/i,'Website','Plan the site structure','Which pages do you need at launch?']\n  ];\n  return $input.all().map(({json},i)=>{\n    const [,topic,task,question]=routes.find(([pattern])=>pattern.test(json.message)) || [null,'General','Clarify the brief','What would you like to change first?'];\n    return {json:{...json,topic,task,question,ready:!!json.target && topic!=='General'},pairedItem:{item:i}};\n  });"
+      }
+    },
+    {
+      "id": "0df93056-5e2d-4d8a-8ee2-5ee0bd296039",
+      "name": "Ready to scope?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        966,
+        60
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e597e18b-f8b4-4576-b4e5-5e6190ce49db",
+              "leftValue": "={{ $json.ready }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f7e2b372-9da7-4f40-86d0-f9b321319809",
+      "name": "Prepare scope",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1210,
+        -55
+      ],
+      "parameters": {
+        "jsCode": "return $input.all().map(({json},i)=>({\n    json:{message:json.message,topic:json.topic,target:json.target,route:'Ready to scope',next:json.task,\n      draft:'Thanks for the brief. I’ve noted your preferred timing ('+json.target.toLowerCase()+'). '+json.question},\n    pairedItem:{item:i}\n  }));"
+      }
+    },
+    {
+      "id": "4391c7ad-2545-4d2e-8730-100e99f8c173",
+      "name": "Request details",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1210,
+        175
+      ],
+      "parameters": {
+        "jsCode": "return $input.all().map(({json},i)=>({\n    json:{message:json.message,topic:json.topic,target:json.target,route:'Needs details',\n      next:json.topic==='General'?'Clarify the brief':'Confirm the timeline',\n      draft:'Thanks for getting in touch. '+json.question+(json.target?'':' When would you like to get started?')},\n    pairedItem:{item:i}\n  }));"
+      }
+    },
+    {
+      "id": "54d46151-57a8-475d-bbe6-b42169d8b1a1",
+      "name": "Collect drafts",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1450,
+        60
+      ],
+      "parameters": {
+        "mode": "append"
+      }
+    },
+    {
+      "id": "87e8452f-5d70-4ccb-919f-04618356a883",
+      "name": "Build review queue",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        60
+      ],
+      "parameters": {
+        "jsCode": "// Keep drafts in the output for human review. Nothing is sent.\n  return $input.all().map(({json},i)=>({json:{...json,priority:i+1},pairedItem:{item:i}}));"
+      }
+    }
+  ],
+  "connections": {
+    "Run example": {
+      "main": [
+        [
+          {
+            "node": "Load enquiries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load enquiries": {
+      "main": [
+        [
+          {
+            "node": "Clean and deduplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receive enquiries": {
+      "main": [
+        [
+          {
+            "node": "Load enquiries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean and deduplicate": {
+      "main": [
+        [
+          {
+            "node": "Identify service",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identify service": {
+      "main": [
+        [
+          {
+            "node": "Ready to scope?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ready to scope?": {
+      "main": [
+        [
+          {
+            "node": "Prepare scope",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Request details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare scope": {
+      "main": [
+        [
+          {
+            "node": "Collect drafts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request details": {
+      "main": [
+        [
+          {
+            "node": "Collect drafts",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Collect drafts": {
+      "main": [
+        [
+          {
+            "node": "Build review queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

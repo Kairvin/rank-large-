@@ -1,0 +1,29 @@
+.booking {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: calc(100svh - var(--header)); padding: clamp(80px,11vh,160px) 5%;
+  background: linear-gradient(#fbfcfd,transparent 26%),radial-gradient(ellipse 52% 67% at 50% 34%,#fff 5%,#ffffffe8 44%,transparent 100%),var(--horizon,url("/images/horizon.webp")) center bottom / 100% 100% no-repeat #e7eff5;
+  text-align: center;
+}
+.intro > div { justify-content: center }
+.intro p { margin: 22px auto 40px; max-width: 38ch; color: #35414a }
+.fallback,.calendar {
+  border: 1px solid white; padding: clamp(30px,4vw,70px) 24px;
+  border-radius: 24px; background: #ffffffed; backdrop-filter: blur(18px);
+  box-shadow: 0 24px 72px -18px #22344540,0 4px 18px #2131430a; width: min(100%,680px)
+}
+.fallback svg { margin: auto }
+.fallback h3 { font-size: clamp(26px,2.2vw,42px); margin: 24px auto 14px }
+.fallback p { margin: 0 auto 26px; max-width: 36ch; font-size: clamp(16px,1.2vw,20px) }
+.calendar { width: min(100%,1150px); padding: 10px }
+.calendar iframe { width: 100%; height: max(680px,75svh); border: 0; border-radius: 16px }
+.calendar a { display: inline-flex; align-items: center; min-height: 44px; gap: 10px }
+@media(max-width:720px) {
+  .booking { --horizon: url("/images/horizon-mobile.webp") }
+}
+.booking:has(.calendar) { padding-block: clamp(42px,6svh,96px); padding-inline: max(16px,4vw) }
+.calendar { overflow: hidden }
+.calendar iframe { display: block; background: #fff }
+@media(max-width:720px) {
+  .calendar { padding: 3px; border-radius: 18px }
+  .calendar iframe { height: 800px }
+}

@@ -1,0 +1,45 @@
+{
+  "input": 6,
+  "results": [
+    {
+      "topic": "Website",
+      "message": "We need a new restaurant website with a menu and reservations.",
+      "target": "Next month",
+      "route": "Ready to scope",
+      "next": "Plan the site structure",
+      "draft": "Thanks for the brief. I’ve noted your preferred timing (next month). Which pages do you need at launch?"
+    },
+    {
+      "topic": "SEO",
+      "message": "We need an SEO review of our product pages.",
+      "target": "This quarter",
+      "route": "Ready to scope",
+      "next": "Review search visibility",
+      "draft": "Thanks for the brief. I’ve noted your preferred timing (this quarter). Which pages and searches matter most?"
+    },
+    {
+      "topic": "Web app",
+      "message": "Our team needs a web app to review incoming orders.",
+      "target": "In six weeks",
+      "route": "Ready to scope",
+      "next": "Outline the user flow",
+      "draft": "Thanks for the brief. I’ve noted your preferred timing (in six weeks). Who will use the app and what should they be able to do?"
+    },
+    {
+      "topic": "Automation",
+      "message": "Can you automate sending enquiries from our form to a spreadsheet?",
+      "target": "",
+      "route": "Needs details",
+      "next": "Confirm the timeline",
+      "draft": "Thanks for getting in touch. Which tools handle this task today? When would you like to get started?"
+    },
+    {
+      "topic": "General",
+      "message": "Could we discuss an idea?",
+      "target": "",
+      "route": "Needs details",
+      "next": "Clarify the brief",
+      "draft": "Thanks for getting in touch. What would you like to change first? When would you like to get started?"
+    }
+  ]
+}
